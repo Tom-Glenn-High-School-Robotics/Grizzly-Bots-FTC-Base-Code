@@ -24,7 +24,7 @@ class LaunchSequenceCommand(
         isAtSpeed = false
 
         // Command the subsystem to start spinning up the motor
-        launcherSubsystem.speed = 2600.0
+        launcherSubsystem.setTargetRpm(2600.0)
     }
 
     override fun execute() {
@@ -37,7 +37,7 @@ class LaunchSequenceCommand(
         } else {
             // We are at speed. Turn on the intake to feed balls into the launcher.
             // Adjust this speed value to whatever successfully feeds your rings/balls
-            intakeSubsystem.speed = 250.0
+            intakeSubsystem.setTargetRpm(250.0)
         }
     }
 
@@ -48,7 +48,7 @@ class LaunchSequenceCommand(
 
     override fun end(interrupted: Boolean) {
         // Shut everything off when the 4 seconds are up or if the driver cancels it
-        launcherSubsystem.speed = 0.0
-        intakeSubsystem.speed = 0.0
+        launcherSubsystem.stop()
+        intakeSubsystem.stop()
     }
 }

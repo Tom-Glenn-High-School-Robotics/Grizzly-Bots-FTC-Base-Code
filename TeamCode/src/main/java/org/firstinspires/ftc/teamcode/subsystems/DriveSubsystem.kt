@@ -1,37 +1,24 @@
 package org.firstinspires.ftc.teamcode.subsystems
 
-import com.qualcomm.robotcore.hardware.HardwareMap
+import com.pedropathing.follower.Follower
+import com.pedropathing.math.Pose
 import com.seattlesolvers.solverslib.command.SubsystemBase
-import com.seattlesolvers.solverslib.drivebase.MecanumDrive
-import com.seattlesolvers.solverslib.gamepad.GamepadEx
-import com.seattlesolvers.solverslib.hardware.motors.MotorEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
 
-class DriveSubsystem(val hardwareMap: HardwareMap, val gamepad: GamepadEx, val telemetry: Telemetry) : SubsystemBase() {
-    var frontLeft: MotorEx
-    var frontRight: MotorEx
-    var backLeft: MotorEx
-    var backRight: MotorEx
-
-    var drive: MecanumDrive
-
+class DriveSubsystem(
+    val follower: Follower,
+    val telemetry: Telemetry
+) : SubsystemBase() {
     init {
-        frontLeft = MotorEx(hardwareMap, "frontLeft")
-        frontRight = MotorEx(hardwareMap, "frontRight")
-        backLeft = MotorEx(hardwareMap, "backLeft")
-        backRight = MotorEx(hardwareMap, "backRight")
-
-        drive = MecanumDrive(frontLeft, frontRight, backLeft, backRight)
+        follower.setPose(Pose(0.0, 0.0, Math.PI/2))
     }
 
-    fun drive() {
-        drive.driveRobotCentric(-gamepad.leftX, -gamepad.leftY, -gamepad.rightX)
+    /** Drives the robot with given forward, left, and turn inputs. */
+    fun drive(forward: Double, left: Double, turn: Double) {
+        follower.manual(forward, left, turn)
     }
 
     override fun periodic() {
-        telemetry.addData("Good 1:", frontRight.velocity)
-        telemetry.addData("Good 2:", frontLeft.velocity)
-        telemetry.addData("Good 3:", backLeft.velocity)
-        telemetry.addData("Bad one:", backRight.velocity)
+        follower.update()
     }
 }

@@ -10,6 +10,6 @@ class DriveDefaultCommand(val driveSubsystem: DriveSubsystem, val gamepad: Gamep
     }
 
     override fun execute() {
-        driveSubsystem.drive()
+//        driveSubsystem.drive()
     }
 }

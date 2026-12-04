@@ -7,6 +7,7 @@
 buildscript {
     repositories {
         mavenCentral()
+        mavenLocal()
         google()
     }
 }
@@ -22,11 +23,17 @@ plugins {
 // google() repository beginning with version 3.2 of the Android Gradle Plugin
 allprojects {
     repositories {
+        mavenLocal()
         mavenCentral()
         google()
+        // Sloth, Slothboard (FTC Dashboard fork) and the Sloth build of Panels.
+        maven { url = 'https://repo.dairy.foundation/releases' }
+        // Road Runner.
+        maven { url = 'https://maven.brott.dev/' }
     }
 }
 
 repositories {
     mavenCentral()
 }
+

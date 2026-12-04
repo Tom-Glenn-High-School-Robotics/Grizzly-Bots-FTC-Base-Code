@@ -1,55 +1,61 @@
 package org.firstinspires.ftc.teamcode.subsystems
 
-import com.acmerobotics.dashboard.FtcDashboard
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry
-import com.qualcomm.robotcore.hardware.DcMotor
-import com.qualcomm.robotcore.hardware.DcMotorEx
 import com.qualcomm.robotcore.hardware.HardwareMap
+import com.seattlesolvers.solverslib.command.Command
+import com.seattlesolvers.solverslib.command.InstantCommand
 import com.seattlesolvers.solverslib.command.SubsystemBase
-import com.seattlesolvers.solverslib.controller.PIDFController
-import com.seattlesolvers.solverslib.gamepad.GamepadEx
-import com.seattlesolvers.solverslib.gamepad.GamepadKeys
 import com.seattlesolvers.solverslib.hardware.motors.Motor
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx
-import org.firstinspires.ftc.robotcore.external.Telemetry
-import kotlin.math.abs
 
 class IntakeSubsystem(
-    val hardwareMap: HardwareMap,
-    val gamepad: GamepadEx,       // gp 1 controls the speed
-    baseTelemetry: Telemetry
+    hardwareMap: HardwareMap
 ) : SubsystemBase() {
 
     private val intakeMotor: MotorEx = MotorEx(hardwareMap, "intakeMotor")
 
-    var speed: Double = 0.0
-    private var p1PreviousA = false
-    private var p1PreviousB = false
-
+    var speedRpm: Double = 0.0
+        private set
 
     init {
         intakeMotor.setRunMode(Motor.RunMode.VelocityControl)
-
         intakeMotor.inverted = true
     }
 
+    /** Sets the target speed for the intake motor in RPM. */
+    fun setTargetRpm(rpm: Double) {
+        this.speedRpm = rpm
+    }
+
+    /** Stops the intake motor. */
+    fun stop() {
+        this.speedRpm = 0.0
+    }
+
+    /** Toggles the intake motor between 156 RPM and 0 RPM. */
+    fun toggle() {
+        if (speedRpm == 156.0) {
+            stop()
+        } else {
+            setTargetRpm(156.0)
+        }
+    }
+
+    // --- Command Factories ---
+
+    fun runIntakeCommand(): Command {
+        return InstantCommand({ setTargetRpm(156.0) }, this)
+    }
+
+    fun stopCommand(): Command {
+        return InstantCommand({ stop() }, this)
+    }
+
+    fun toggleCommand(): Command {
+        return InstantCommand({ toggle() }, this)
+    }
+
     override fun periodic() {
-        val p1CurrentB = gamepad.getButton(GamepadKeys.Button.Y)
-        val p1CurrentA = gamepad.getButton(GamepadKeys.Button.X)
-
-        // this poo poo changes target speed with a and b, or instantly goes to 2600 with x
-        if (p1CurrentA && !p1PreviousA && speed <= 250) speed += 50
-        if (p1CurrentB && !p1PreviousB && speed >= 50) speed -= 50
-
-        p1PreviousA = p1CurrentA
-        p1PreviousB = p1CurrentB
-
-        val targetTicksPerSecond = speed * 537.7 / 60.0
-        val currentTicksPerSecond = intakeMotor.velocity
-
-
+        val targetTicksPerSecond = speedRpm * 537.7 / 60.0
         intakeMotor.setVelocity(targetTicksPerSecond)
-
-        val actualRpm = currentTicksPerSecond * 60.0 / 28.0
     }
 }
