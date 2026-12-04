@@ -49,8 +49,8 @@ class MainOpMode : CommandOpMode() {
             {
                 driveSubsystem.drive(
                     driveGamepad.leftY,
-                    driveGamepad.leftX,
-                    driveGamepad.rightX
+                    -driveGamepad.leftX,
+                    -driveGamepad.rightX
                 )
             },
             driveSubsystem
@@ -70,5 +70,11 @@ class MainOpMode : CommandOpMode() {
         // Launcher toggle on Gamepad 1 X
         driveGamepad.getGamepadButton(GamepadKeys.Button.X)
             .whenPressed(launcherSubsystem.toggleCommand())
+
+        driveGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
+            .whenPressed(launcherSubsystem.increaseSpeedCommand())
+
+        driveGamepad.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
+            .whenPressed(launcherSubsystem.decreaseSpeedCommand())
     }
 }

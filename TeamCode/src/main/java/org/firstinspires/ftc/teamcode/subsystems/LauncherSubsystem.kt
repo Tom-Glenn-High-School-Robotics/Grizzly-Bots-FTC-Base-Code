@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.subsystems
 
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry
 import com.qualcomm.robotcore.hardware.HardwareMap
 import com.seattlesolvers.solverslib.command.Command
 import com.seattlesolvers.solverslib.command.InstantCommand
@@ -12,11 +11,10 @@ import kotlin.math.abs
 
 class LauncherSubsystem(
     hardwareMap: HardwareMap,
-    baseTelemetry: Telemetry
+    private val telemetry: Telemetry
 ) : SubsystemBase() {
 
     private val rawMotor: MotorEx = MotorEx(hardwareMap, "launcherMotor")
-    private val dashboardTelemetry = MultipleTelemetry(baseTelemetry)
 
     var targetSpeedRpm: Double = 0.0
         private set
@@ -25,7 +23,7 @@ class LauncherSubsystem(
     private var lastError = 0.0
 
     init {
-        rawMotor.setRunMode(Motor.RunMode.VelocityControl)
+        rawMotor.setRunMode(Motor.RunMode.RawPower)
     }
     
     fun setTargetRpm(rpm: Double) {
@@ -37,18 +35,18 @@ class LauncherSubsystem(
     }
 
     fun toggle() {
-        if (targetSpeedRpm == 2600.0) {
+        if (targetSpeedRpm != 0.0) {
             stop()
         } else {
             setTargetRpm(2600.0)
         }
     }
     
-    fun increaseSpeed(amount: Double = 100.0) {
+    fun increaseSpeed(amount: Double = 50.0) {
         setTargetRpm(targetSpeedRpm + amount)
     }
 
-    fun decreaseSpeed(amount: Double = 100.0) {
+    fun decreaseSpeed(amount: Double = 50.0) {
         setTargetRpm(targetSpeedRpm - amount)
     }
 
@@ -111,14 +109,22 @@ class LauncherSubsystem(
         var motorPower = feedforward + proportional + integral + derivTerm
         motorPower = motorPower.coerceIn(0.0, 1.0)
 
-//        rawMotor.power = motorPower
-        rawMotor.setVelocity(targetSpeedRpm)
+        if (targetSpeedRpm == 0.0) {
+            rawMotor.set(0.0)
+            errorSum = 0.0
+        } else {
+            rawMotor.set(motorPower)
+        }
 
         val actualRpm = currentTicksPerSecond * 60.0 / 28.0
 
-        dashboardTelemetry.addData("Target RPM", targetSpeedRpm)
-        dashboardTelemetry.addData("Actual RPM", actualRpm)
-        dashboardTelemetry.addData("Motor Power", motorPower)
-        dashboardTelemetry.update()
+        telemetry.addData("Target RPM", targetSpeedRpm)
+        telemetry.addData("Actual RPM", actualRpm)
+        telemetry.addData("Motor Power", motorPower)
+        telemetry.addData("P: ", LauncherConstants.kP)
+        telemetry.addData("I: ", LauncherConstants.kI)
+        telemetry.addData("D: ", LauncherConstants.kD)
+        telemetry.addData("F: ", LauncherConstants.kF)
+        telemetry.update()
     }
 }
