@@ -1,15 +1,21 @@
 package org.firstinspires.ftc.teamcode.teleop
 
+import com.bylazar.telemetry.PanelsTelemetry
+import com.bylazar.telemetry.TelemetryManager
 import com.pedropathing.follower.Follower
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp
 import com.seattlesolvers.solverslib.command.CommandOpMode
 import com.seattlesolvers.solverslib.command.RunCommand
 import com.seattlesolvers.solverslib.gamepad.GamepadEx
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys
+import com.seattlesolvers.solverslib.command.button.Trigger
+import org.firstinspires.ftc.teamcode.commands.IntakeCommand
+import org.firstinspires.ftc.teamcode.commands.LaunchSequenceCommand
+import org.firstinspires.ftc.teamcode.commands.PreSpinCommand
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants
 import org.firstinspires.ftc.teamcode.subsystems.DriveSubsystem
+import org.firstinspires.ftc.teamcode.subsystems.IntakeRampSubsystem
 import org.firstinspires.ftc.teamcode.subsystems.IntakeSubsystem
-import org.firstinspires.ftc.teamcode.subsystems.LaunchStopperSubystem
 import org.firstinspires.ftc.teamcode.subsystems.LauncherSubsystem
 import org.firstinspires.ftc.teamcode.subsystems.TransferSubsystem
 import org.firstinspires.ftc.teamcode.subsystems.TurretSubsystem
@@ -21,12 +27,14 @@ class MainOpMode : CommandOpMode() {
     private lateinit var launcherSubsystem: LauncherSubsystem
     private lateinit var intakeSubsystem: IntakeSubsystem
     private lateinit var transferSubsystem: TransferSubsystem
-    private lateinit var launchStopperSubsystem: LaunchStopperSubystem
+    private lateinit var intakeRampSubsystem: IntakeRampSubsystem
     private lateinit var turretSubsystem: TurretSubsystem
 
     private lateinit var driveGamepad: GamepadEx
     private lateinit var launchGamepad: GamepadEx
     private lateinit var follower: Follower
+
+    private var panelsTelemetry: TelemetryManager = PanelsTelemetry.telemetry
 
     override fun initialize() {
         follower = Constants.createFollower(hardwareMap)
@@ -36,12 +44,12 @@ class MainOpMode : CommandOpMode() {
 
         driveSubsystem = DriveSubsystem(follower, telemetry)
         intakeSubsystem = IntakeSubsystem(hardwareMap)
-        launcherSubsystem = LauncherSubsystem(hardwareMap, telemetry)
-        transferSubsystem = TransferSubsystem(hardwareMap)
-        launchStopperSubsystem = LaunchStopperSubystem(hardwareMap, telemetry)
+        launcherSubsystem = LauncherSubsystem(hardwareMap, panelsTelemetry)
+        transferSubsystem = TransferSubsystem(hardwareMap, panelsTelemetry)
+        intakeRampSubsystem = IntakeRampSubsystem(hardwareMap, telemetry)
         turretSubsystem = TurretSubsystem(hardwareMap, follower, telemetry)
 
-        register(driveSubsystem, launcherSubsystem, intakeSubsystem, transferSubsystem, launchStopperSubsystem, turretSubsystem)
+        register(driveSubsystem, launcherSubsystem, intakeSubsystem, transferSubsystem, intakeRampSubsystem, turretSubsystem)
 
         // --- Default Commands ---
         // Drive with gamepad 1 joysticks
@@ -59,22 +67,31 @@ class MainOpMode : CommandOpMode() {
         // --- Button Bindings ---
         
         // Gamepad 1 Bindings
-        // Intake toggle on Gamepad 1 A
-        driveGamepad.getGamepadButton(GamepadKeys.Button.A)
-            .toggleWhenPressed(intakeSubsystem.toggleCommand())
 
-        // Transfer toggle on Gamepad 1 B
-        driveGamepad.getGamepadButton(GamepadKeys.Button.B)
-            .toggleWhenPressed(transferSubsystem.toggleCommand())
+        // Left Bumper (Hold): Outtake / Unjam (Intake and Transfer run reverse)
+        launchGamepad.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER)
+            .whileHeld(IntakeCommand(intakeSubsystem, transferSubsystem, isOuttake = true))
             
-        // Launcher toggle on Gamepad 1 X
-        driveGamepad.getGamepadButton(GamepadKeys.Button.X)
-            .whenPressed(launcherSubsystem.toggleCommand())
+        // Right Bumper (Hold): Pre-Spin Launcher to target RPM
+        launchGamepad.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER)
+            .whileHeld(PreSpinCommand(launcherSubsystem))
 
-        driveGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
+        // Left Trigger (> 0.1): Intake / Collect (Intake and Transfer forward, Launcher off)
+        Trigger { launchGamepad.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.1 }
+            .whileActiveOnce(IntakeCommand(intakeSubsystem, transferSubsystem, isOuttake = false))
+
+        // Right Trigger (> 0.1): Launch Sequence (Launcher spins up, then feeds)
+        Trigger { launchGamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.1 }
+            .whileActiveOnce(LaunchSequenceCommand(launcherSubsystem, transferSubsystem, intakeSubsystem))
+
+        // D-Pad Up/Down: Manual launcher speed adjustments
+        launchGamepad.getGamepadButton(GamepadKeys.Button.DPAD_UP)
             .whenPressed(launcherSubsystem.increaseSpeedCommand())
 
-        driveGamepad.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
+        launchGamepad.getGamepadButton(GamepadKeys.Button.DPAD_DOWN)
             .whenPressed(launcherSubsystem.decreaseSpeedCommand())
+
+        driveGamepad.getGamepadButton(GamepadKeys.Button.A)
+            .whenPressed(intakeRampSubsystem.toggleCommand())
     }
 }

@@ -80,7 +80,7 @@ dependencies {
     implementation 'com.pedropathing:tuning:1.0.0' // AutoTune (see Tuning.java)
 
     // Panels Dashboard
-//    implementation "com.bylazar:fullpanels:1.0.20"
+    implementation "com.bylazar:fullpanels:1.0.20"
 
     //Marrow For Bezier curves
     implementation 'com.skeletonarmyftc.marrow:core:1.2.0'

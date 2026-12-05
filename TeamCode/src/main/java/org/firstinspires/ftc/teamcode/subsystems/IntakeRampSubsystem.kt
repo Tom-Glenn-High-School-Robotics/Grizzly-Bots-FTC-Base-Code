@@ -7,17 +7,17 @@ import com.seattlesolvers.solverslib.command.SubsystemBase
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx
 import org.firstinspires.ftc.robotcore.external.Telemetry
 
-class LaunchStopperSubystem(
+class IntakeRampSubsystem(
     hardwareMap: HardwareMap,
     private val telemetry: Telemetry
 ) : SubsystemBase() {
-    private val servo: ServoEx = ServoEx(hardwareMap, "flowerRamp", 360.0)
+    private val servo: ServoEx = ServoEx(hardwareMap, "intakeRamp", 360.0)
     var open: Boolean = false
         private set
 
     companion object {
         const val ANGLE_DEFAULT = 180.0
-        const val ANGLE_20_CW = ANGLE_DEFAULT - 20.0
+        const val ANGLE_90_CW = ANGLE_DEFAULT + 45.0
     }
 
     init {
@@ -27,7 +27,7 @@ class LaunchStopperSubystem(
     fun setOpen(isOpen: Boolean) {
         this.open = isOpen
         if (isOpen) {
-            servo.set(ANGLE_20_CW)
+            servo.set(ANGLE_90_CW)
         } else {
             servo.set(ANGLE_DEFAULT)
         }
@@ -54,5 +54,6 @@ class LaunchStopperSubystem(
     override fun periodic() {
         telemetry.addData("Intake Ramp Open", open)
         telemetry.addData("Intake Ramp Servo Pos", servo.get())
+        telemetry.update()
     }
 }

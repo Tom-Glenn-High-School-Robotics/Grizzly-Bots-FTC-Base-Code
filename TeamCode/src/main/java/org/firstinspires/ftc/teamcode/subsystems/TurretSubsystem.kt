@@ -35,8 +35,8 @@ class TurretSubsystem(
         const val TICKS_PER_DEGREE = TICKS_PER_MOTOR_REV * GEAR_RATIO / 360.0
 
         // Soft limits, kept inside the physical/cable limit. 0 = straight ahead, + = CCW
-        const val MIN_ANGLE_DEG = -175.0
-        const val MAX_ANGLE_DEG = 175.0
+        const val MIN_ANGLE_DEG = -90.0
+        const val MAX_ANGLE_DEG = 90.0
 
         // Turret pivot position relative to robot center, in robot frame (inches).
         // +x = forward, +y = left

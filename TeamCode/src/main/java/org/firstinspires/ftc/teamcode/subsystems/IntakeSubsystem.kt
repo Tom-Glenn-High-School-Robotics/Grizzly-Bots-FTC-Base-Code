@@ -18,6 +18,7 @@ class IntakeSubsystem(
 
     init {
         intakeMotor.setRunMode(Motor.RunMode.VelocityControl)
+        intakeMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.FLOAT)
         intakeMotor.inverted = true
     }
 
